@@ -37,6 +37,9 @@ import { MT5CopierConnectDialog } from "@/components/MT5CopierConnectDialog";
 import BuyLicenseBot from "@/components/BuyLicenseBot";
 import { isOwnCopierRequestId } from "@/lib/myCopierRequests";
 
+// Temporarily hidden. Set to true to show the "Buy License Bot" option again.
+const SHOW_LICENSE_BOT_OPTION = false;
+
 const db = supabase as any;
 
 interface PublicCopierStat {
@@ -947,23 +950,25 @@ export const CopierLeaderboard = () => {
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setConnectOptionsOpen(false);
-                setLicenseBotOpen(true);
-              }}
-              className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition hover:border-emerald-500/60 hover:bg-muted/40"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
-                <Bot className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold">Buy License Bot</span>
-                <span className="mt-1 block text-xs text-muted-foreground">Open the Live Signals Chinese Bot page.</span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </button>
+            {SHOW_LICENSE_BOT_OPTION && (
+              <button
+                type="button"
+                onClick={() => {
+                  setConnectOptionsOpen(false);
+                  setLicenseBotOpen(true);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition hover:border-emerald-500/60 hover:bg-muted/40"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+                  <Bot className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">Buy License Bot</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">Open the Live Signals Chinese Bot page.</span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </button>
+            )}
           </div>
         </DialogContent>
       </Dialog>

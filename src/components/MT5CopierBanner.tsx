@@ -10,6 +10,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+// Temporarily hidden. Set to true to show the "Buy License Bot" option again.
+const SHOW_LICENSE_BOT_OPTION = false;
+
 const CopierLogo = () => (
   <svg viewBox="0 0 40 40" className="h-full w-full" aria-hidden="true">
     <rect width="40" height="40" rx="10" fill="currentColor" opacity="0.15" />
@@ -80,20 +83,22 @@ export const MT5CopierBanner = () => {
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </button>
-            <button
-              type="button"
-              onClick={openLicense}
-              className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition hover:border-emerald-500/60 hover:bg-muted/40"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
-                <BotIcon className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold">Buy License Bot</span>
-                <span className="mt-1 block text-xs text-muted-foreground">Open the Live Signals Chinese Bot page.</span>
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </button>
+            {SHOW_LICENSE_BOT_OPTION && (
+              <button
+                type="button"
+                onClick={openLicense}
+                className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition hover:border-emerald-500/60 hover:bg-muted/40"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+                  <BotIcon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">Buy License Bot</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">Open the Live Signals Chinese Bot page.</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </button>
+            )}
           </div>
         </DialogContent>
       </Dialog>
