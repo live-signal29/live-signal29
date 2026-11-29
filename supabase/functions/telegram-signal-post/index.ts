@@ -245,6 +245,103 @@ function formatPromoMessage(stats) {
   return message;
 }
 
+// ---------- FREE VIP SIGNAL promo: posted after every TP 3 hit ----------
+// Settings live in the bot_secrets table, so nothing needs redeploying:
+//   vip_promo_enabled       = 'false'  -> switch the promo off
+//   vip_promo_image_url     = https://...  -> the banner image (default below)
+//   vip_promo_cooldown_min  = number of minutes between two promos (default 3, 0 = none)
+const VIP_PROMO_IMAGE_DEFAULT = "https://livesignals29.online/vip-promo.jpg";
+const VIP_PROMO_TEXT = `🔥 Ai_ Live Signals – FREE VIP ACCESS! 💎
+
+🚀 Create your account using the links below:
+
+🔗 Trendo:
+https://trendo.com/invite?market=googleplay&code=3317391
+
+Partner code:3317391
+
+🔗 Exness:
+https://one.exnessonelink.com/a/dy8mlu37tb
+
+Partner code:dy8mlu37tb
+
+
+🎁 Complete Registration & Unlock FREE VIP SIGNAL ACCESS!
+
+📩 Need Help? Contact Us in Inbox.`;
+
+async function sendVipPromo() {
+  if (!telegramConfigured()) return { success: false, error: "Telegram secrets are missing" };
+
+  const { data } = await supabase
+    .from("bot_secrets")
+    .select("key,value")
+    .in("key", ["vip_promo_enabled", "vip_promo_image_url", "vip_promo_file_id", "vip_promo_cooldown_min", "vip_promo_last"]);
+  const cfg = {};
+  for (const r of data ?? []) cfg[r.key] = String(r.value ?? "").trim();
+
+  if ((cfg.vip_promo_enabled || "").toLowerCase() === "false") return { success: true, skipped: true };
+
+  // two TP 3 hits within a few minutes -> only one promo
+  const cooldownMin = cfg.vip_promo_cooldown_min === undefined || cfg.vip_promo_cooldown_min === "" ? 3 : Number(cfg.vip_promo_cooldown_min);
+  const lastAt = cfg.vip_promo_last ? new Date(cfg.vip_promo_last).getTime() : 0;
+  if (Number.isFinite(cooldownMin) && cooldownMin > 0 && lastAt && Date.now() - lastAt < cooldownMin * 60000) {
+    return { success: true, skipped: true };
+  }
+
+  const imageUrl = /^https?:\/\//i.test(cfg.vip_promo_image_url || "") ? cfg.vip_promo_image_url : VIP_PROMO_IMAGE_DEFAULT;
+  const caption = escapeHtml(VIP_PROMO_TEXT);
+
+  const sendPhoto = async (photo) => {
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: TELEGRAM_CHANNEL_ID, photo, caption, parse_mode: "HTML" }),
+      });
+      const json = await res.json();
+      if (!json?.ok) console.error("vip promo sendPhoto failed:", JSON.stringify(json));
+      return json;
+    } catch (e) {
+      console.error("vip promo sendPhoto exception:", e);
+      return null;
+    }
+  };
+
+  let result = null;
+
+  // Telegram's file_id for the image is cached so the picture is fetched only once
+  const cachedId =
+    cfg.vip_promo_file_id && cfg.vip_promo_file_id.startsWith(imageUrl + "|")
+      ? cfg.vip_promo_file_id.slice(imageUrl.length + 1)
+      : null;
+  if (cachedId) {
+    const r = await sendPhoto(cachedId);
+    if (r?.ok) result = { success: true, message_id: r.result?.message_id };
+    else await supabase.from("bot_secrets").delete().eq("key", "vip_promo_file_id");
+  }
+
+  if (!result) {
+    const r = await sendPhoto(imageUrl);
+    if (r?.ok) {
+      const sizes = r.result?.photo;
+      const id = Array.isArray(sizes) ? sizes[sizes.length - 1]?.file_id : null;
+      if (id) {
+        await supabase.from("bot_secrets").upsert({ key: "vip_promo_file_id", value: `${imageUrl}|${id}` }, { onConflict: "key" });
+      }
+      result = { success: true, message_id: r.result?.message_id };
+    }
+  }
+
+  // image not reachable (yet): still post the text so the promo is never lost
+  if (!result) result = await sendTelegramMessage(caption);
+
+  if (result?.success) {
+    await supabase.from("bot_secrets").upsert({ key: "vip_promo_last", value: new Date().toISOString() }, { onConflict: "key" });
+  }
+  return result;
+}
+
 function isIdeaAction(action) {
   const value = String(action || "").trim().toLowerCase();
   return ["new_idea","idea","market_idea","auto_idea","auto_ideas"].includes(value);
@@ -296,9 +393,21 @@ serve(async (req) => {
           result = await sendTelegramMessage(standaloneMessage);
         }
       }
+
+      // After the TP 3 message went to the channel (gold or any other pair), post the FREE VIP SIGNAL promo
+      if (update_type === "tp3_hit" && result?.success && !result.skipped) {
+        try {
+          await sendVipPromo();
+        } catch (e) {
+          console.error("vip promo failed:", e);
+        }
+      }
     } else if (action === "session_announcement") {
       if (!session_type) return new Response(JSON.stringify({ success: false, error: "session_type is required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       result = await sendTelegramMessage(formatSessionMessage(session_type, stats));
+    } else if (action === "vip_promo") {
+      // Called by the weekly schedule (every Saturday) and usable manually
+      result = await sendVipPromo();
     } else if (action === "promo_announcement") {
       result = await sendTelegramMessage(formatPromoMessage(promo_stats));
     } else if (isIdeaAction(resolvedAction) || idea) {
