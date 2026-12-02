@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, RefreshCw, Check, X, Copy } from "lucide-react";
+import { Loader2, RefreshCw, Check, X, Copy, Camera } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,7 @@ const PremiumPayments = () => {
   const [rows, setRows] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [proofAsked, setProofAsked] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
 
   const load = useCallback(async () => {
@@ -165,6 +166,29 @@ const PremiumPayments = () => {
     load();
   };
 
+  // Tell the user "payment not received" (Telegram + in-app notification) and ask for a proof screenshot
+  const askProof = async (s: Submission) => {
+    const who = s.profile?.full_name || "this user";
+    if (!confirm(`Tell ${who} that the payment was NOT received and ask for a proof screenshot?`)) return;
+    setBusyId(s.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("premium-payment-request-proof", {
+        body: { id: s.id },
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "Could not send the message");
+      setProofAsked((prev) => new Set(prev).add(s.id));
+      if (data.alreadySent) toast.info("Already sent a moment ago");
+      else if (data.telegram) toast.success("Sent on Telegram + app notification");
+      else if (data.hadTelegramLink) toast.warning("Telegram failed, app notification sent");
+      else toast.success("App notification sent (this user has no Telegram linked)");
+    } catch (e: any) {
+      toast.error(e?.message || "Could not send the message");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const copy = (text: string) => {
     navigator.clipboard?.writeText(text);
     toast.success("Copied");
@@ -269,6 +293,17 @@ const PremiumPayments = () => {
                     Reject
                   </Button>
                 </div>
+              )}
+              {s.status === "pending" && (
+                <Button
+                  variant="outline"
+                  className="w-full gap-2 border-amber-300 text-amber-700 hover:bg-amber-50"
+                  disabled={busyId === s.id}
+                  onClick={() => askProof(s)}
+                >
+                  {busyId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                  {proofAsked.has(s.id) ? "Proof requested ✓ (tap to send again)" : "Not received — ask for proof"}
+                </Button>
               )}
             </div>
           ))}
