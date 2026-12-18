@@ -297,7 +297,10 @@ export const NotificationBell = () => {
                     <button
                       key={notification.id}
                       type="button"
-                      onClick={() => handleNotificationClick(notification)}
+                      onClick={() => {
+                        setOpen(false);
+                        handleNotificationClick(notification);
+                      }}
                       className={cn(
                         "group mb-1 flex w-full gap-3 rounded-xl p-3 text-left transition-all",
                         "hover:bg-muted/70 active:scale-[0.99]",
