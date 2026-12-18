@@ -90,6 +90,19 @@ export const useNotifications = () => {
       toast.info("Apply the coupon code on the Premium page!");
     }
 
+    // Admin said "payment not received" -> open the proof upload dialog
+    const t = String(notification.type || "").toLowerCase();
+    if (
+      t.includes("payment") ||
+      t.includes("proof") ||
+      notification.metadata?.submission_id ||
+      /payment not received/i.test(notification.title || "")
+    ) {
+      const id = notification.metadata?.submission_id || notification.metadata?.payment_id || "1";
+      navigate(`/premium?proof=${id}`);
+      return;
+    }
+
     // Trial journey notifications (reminder / last day / expired / win-back)
     if (typeof notification.type === "string" && notification.type.startsWith("trial_")) {
       navigate(notification.type === "trial_winback_7d" ? "/signals" : "/premium#plans-section");
