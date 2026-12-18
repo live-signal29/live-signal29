@@ -21,7 +21,7 @@ const canvasToBlob = (canvas: HTMLCanvasElement, quality: number) =>
 
 // Downscales + re-encodes as JPEG so phone screenshots stay small
 // (faster upload, less storage / egress, and Telegram-friendly).
-async function compressToJpeg(file: File): Promise<Blob> {
+export async function compressToJpeg(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
@@ -53,6 +53,19 @@ export async function uploadApplicationScreenshot(file: File, kind: ScreenshotKi
   const path = `${kind}/${uuid()}.jpg`;
   const { error } = await supabase.storage
     .from(SCREENSHOT_BUCKET)
+    .upload(path, blob, { contentType: "image/jpeg", upsert: false });
+  if (error) throw error;
+  return path;
+}
+
+export const PAYMENT_PROOF_BUCKET = "payment-proofs";
+
+/** Uploads a payment proof into <user_id>/ and returns the storage path. */
+export async function uploadPaymentProof(file: File, userId: string): Promise<string> {
+  const blob = await compressToJpeg(file);
+  const path = `${userId}/${uuid()}.jpg`;
+  const { error } = await supabase.storage
+    .from(PAYMENT_PROOF_BUCKET)
     .upload(path, blob, { contentType: "image/jpeg", upsert: false });
   if (error) throw error;
   return path;
