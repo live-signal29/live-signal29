@@ -169,6 +169,23 @@ const PremiumPayments = () => {
     load();
   };
 
+  // Rejected by mistake -> put it back to pending so it can be reviewed again
+  const restore = async (s: Submission) => {
+    if (!confirm("Move this rejected payment back to Pending?")) return;
+    setBusyId(s.id);
+    const { error } = await db
+      .from("payment_submissions")
+      .update({ status: "pending", updated_at: new Date().toISOString() })
+      .eq("id", s.id);
+    setBusyId(null);
+    if (error) {
+      toast.error(error.message || "Could not restore");
+      return;
+    }
+    toast.success("Moved back to Pending");
+    load();
+  };
+
   // Tell the user "payment not received" (Telegram + in-app notification) and ask for a proof screenshot
   const askProof = async (s: Submission) => {
     const who = s.profile?.full_name || "this user";
@@ -303,6 +320,18 @@ const PremiumPayments = () => {
                   <Button variant="outline" className="flex-1 gap-1 text-red-600" disabled={busyId === s.id} onClick={() => reject(s)}>
                     <X className="h-4 w-4" />
                     Reject
+                  </Button>
+                </div>
+              )}
+              {s.status === "rejected" && (
+                <div className="flex gap-2">
+                  <Button className="flex-1 gap-1 bg-emerald-600 hover:bg-emerald-700" disabled={busyId === s.id} onClick={() => approve(s)}>
+                    {busyId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                    Approve now
+                  </Button>
+                  <Button variant="outline" className="flex-1 gap-1" disabled={busyId === s.id} onClick={() => restore(s)}>
+                    <RefreshCw className="h-4 w-4" />
+                    Back to Pending
                   </Button>
                 </div>
               )}
