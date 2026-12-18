@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 // Screenshots are never shown inline. The signed URL is only created when the
 // admin clicks, and it expires after 2 minutes.
-export const ScreenshotViewButton = ({ path, title = "Screenshot" }: { path: string; title?: string }) => {
+export const ScreenshotViewButton = ({ path, title = "Screenshot", bucket = SCREENSHOT_BUCKET, label = "View Screenshot" }: { path: string; title?: string; bucket?: string; label?: string }) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
@@ -16,7 +16,7 @@ export const ScreenshotViewButton = ({ path, title = "Screenshot" }: { path: str
   const handleClick = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.storage.from(SCREENSHOT_BUCKET).createSignedUrl(path, 120);
+      const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 120);
       if (error || !data?.signedUrl) throw error ?? new Error("No URL");
       setUrl(data.signedUrl);
       setOpen(true);
@@ -32,7 +32,7 @@ export const ScreenshotViewButton = ({ path, title = "Screenshot" }: { path: str
     <>
       <Button type="button" variant="outline" size="sm" className="gap-1.5 h-8 text-xs" onClick={handleClick} disabled={loading}>
         {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImageIcon className="h-3.5 w-3.5" />}
-        View Screenshot
+        {label}
       </Button>
 
       <Dialog

@@ -1,3 +1,4 @@
+import ScreenshotViewButton from "@/components/admin/ScreenshotViewButton";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, RefreshCw, Check, X, Copy, Camera } from "lucide-react";
 import { toast } from "sonner";
@@ -29,6 +30,8 @@ type Submission = {
   coupon_code: string | null;
   status: "pending" | "approved" | "rejected";
   created_at: string;
+  proof_path?: string | null;
+  proof_uploaded_at?: string | null;
   profile?: { email: string | null; full_name: string | null } | null;
 };
 
@@ -280,6 +283,15 @@ const PremiumPayments = () => {
               </div>
               {s.coupon_code && (
                 <p className="text-xs text-muted-foreground">Coupon: {s.coupon_code}</p>
+              )}
+
+              {s.proof_path && (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-2 dark:bg-emerald-950/20">
+                  <span className="text-xs font-medium text-emerald-700">
+                    Proof uploaded {s.proof_uploaded_at ? new Date(s.proof_uploaded_at).toLocaleString() : ""}
+                  </span>
+                  <ScreenshotViewButton path={s.proof_path} bucket="payment-proofs" title="Payment proof" label="View proof" />
+                </div>
               )}
 
               {s.status === "pending" && (
