@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import { MT5CopierBanner } from "@/components/MT5CopierBanner";
 import { SpecialOfferBanner } from "@/components/SpecialOfferBanner";
 import SEO from "@/components/SEO";
+import PaymentProofDialog from "@/components/PaymentProofDialog";
 
 import {
   getProductStructuredData,
@@ -123,6 +124,9 @@ const Premium = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
+
+  const proofParam = new URLSearchParams(location.search).get("proof");
+  const closeProofDialog = () => navigate("/premium", { replace: true });
 
   /* =====================================================
      GOOGLE PLAY BILLING
@@ -2024,6 +2028,8 @@ const Premium = () => {
         </Dialog>
 
       </main>
+
+      <PaymentProofDialog open={!!proofParam} submissionId={proofParam} onClose={closeProofDialog} />
 
       <Footer />
 
