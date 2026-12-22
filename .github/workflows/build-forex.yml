@@ -1,26 +1,53 @@
-- name: Forex app settings (name, package, icon)
+name: Build Forex Signals App
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install web dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Forex app settings (name, package, icon)
         run: |
           set -e
-
-          echo "Configuring Forex Signals App..."
-
           sed -i "s/appId: '.*'/appId: 'co.median.android.mbawodo'/" capacitor.config.ts
-
-          sed -i "s#appName: '.*'#appName: 'Forex Signals - Buy & Sell'#" capacitor.config.ts
-
           mkdir -p resources
+          test -f resources/icon.png || exit 1
+          echo "App icon found"
 
-          if [ -f resources/icon.png ]; then
-            echo "App icon found successfully"
-          else
-            echo "ERROR: resources/icon.png is missing"
-            exit 1
-          fi
+      - name: Install Capacitor
+        run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @capacitor-community/admob@8
 
-          if [ -f resources/splash.png ]; then
-            echo "Splash screen found successfully"
-          else
-            echo "WARNING: splash.png not found"
-          fi
+      - name: Add Android platform
+        run: npx cap add android
 
-          echo "Forex app settings completed!"
+      - name: Generate app icon & splash
+        run: |
+          npm install @capacitor/assets --save-dev
+          npx capacitor-assets generate --android \
+            --splashBackgroundColor '#EAFBF4' \
+            --splashBackgroundColorDark '#EAFBF4' \
+            --iconBackgroundColor '#EAFBF4' \
+            --iconBackgroundColorDark '#EAFBF4'
+
+      - name: Sync Capacitor
+        run: npx cap sync android
