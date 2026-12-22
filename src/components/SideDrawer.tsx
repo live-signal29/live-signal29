@@ -330,6 +330,13 @@ export const SideDrawer = () => {
         ],
       },
       {
+        title: "Free Premium",
+        icon: PremiumIcon,
+        items: [
+          { label: "Free Weekly Premium", path: "/free-premium", icon: Crown, tint: "text-amber-400", badge: "Free" },
+        ],
+      },
+      {
         title: "Premium",
         icon: PremiumIcon,
         items: [
