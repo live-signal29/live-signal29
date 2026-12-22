@@ -327,3 +327,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .headline-marquee { animation: none; }
 }
+
+/* Android WebView repaints backdrop blur badly (white boxes / flashes) */
+@media (hover: none) and (pointer: coarse) {
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

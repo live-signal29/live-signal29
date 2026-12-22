@@ -64,7 +64,6 @@ const PaymentSuccess = lazyWithRetry(() => import("./pages/PaymentSuccess"));
 const CryptoDeposit = lazyWithRetry(() => import("./pages/CryptoDeposit"));
 const SharedSignal = lazyWithRetry(() => import("./pages/SharedSignal"));
 const AccountManagement = lazyWithRetry(() => import("./pages/AccountManagement"));
-const FreePremium = lazyWithRetry(() => import("./pages/FreePremium"));
 const Results = lazyWithRetry(() => import("./pages/Results"));
 const EconomicCalendar = lazyWithRetry(() => import("./pages/EconomicCalendar"));
 const Calculator = lazyWithRetry(() => import("./pages/Calculator"));
@@ -492,7 +491,7 @@ const App = () => (
                     path="/free-premium"
                     element={
                       <ProtectedRoute>
-                        <FreePremium />
+                        <Navigate to="/premium?tab=free" replace />
                       </ProtectedRoute>
                     }
                   />
