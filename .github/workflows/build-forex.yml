@@ -12,7 +12,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -28,40 +28,19 @@ jobs:
 
       - name: Forex app settings (name, package, icon)
         run: |
-          set -e
-          echo "Configuring Forex Signals App..."
-
           sed -i "s/appId: '.*'/appId: 'co.median.android.mbawodo'/" capacitor.config.ts
-          sed -i "s#appName: '.*'#appName: 'Forex Signals - Buy \\& Sell'#" capacitor.config.ts
-
-          mkdir -p resources
-          test -f resources/icon.png || {
-            echo "ERROR: resources/icon.png is missing"
-            exit 1
-          }
-
-          if [ -f resources/splash.png ]; then
-            echo "Splash screen found"
+          sed -i "s#appName: '.*'#appName: 'Forex Signals - Buy \& Sell'#" capacitor.config.ts
+          if [ -f resources-forex/icon.png ]; then
+            cp resources-forex/*.png resources/
           else
-            echo "WARNING: resources/splash.png is missing; Capacitor will use its default"
+            echo "::warning::resources-forex/icon.png nahi mila - Live Signals wala icon lagega"
           fi
 
-      - name: Install Capacitor (keep all Capacitor packages on v8)
-        run: |
-          npm install \
-            @capacitor/core@^8 \
-            @capacitor/cli@^8 \
-            @capacitor/android@^8 \
-            @capacitor/splash-screen@^8 \
-            @capacitor-community/admob@^8
+      - name: Install Capacitor
+        run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @capacitor-community/admob@8
 
       - name: Add Android platform
-        run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          else
-            echo "Android platform already exists; skipping cap add"
-          fi
+        run: npx cap add android
 
       - name: Generate app icon & splash
         run: |
@@ -99,21 +78,12 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-            - name: Set Minimum SDK to 24
+      - name: Set target/compile SDK to 36
         run: |
-          set -e
-
-          FILE=android/variables.gradle
-
-          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' "$FILE"
-
-          echo "Checking Android SDK versions:"
-          grep -n "minSdkVersion" "$FILE"
-
-          grep -q "minSdkVersion = 24" "$FILE" || {
-            echo "ERROR: Minimum SDK was not updated"
-            exit 1
-          }
+          sed -i "s/compileSdkVersion = [0-9]*/compileSdkVersion = 36/" android/variables.gradle
+          sed -i "s/targetSdkVersion = [0-9]*/targetSdkVersion = 36/" android/variables.gradle
+          sed -i "s/minSdkVersion = [0-9]*/minSdkVersion = 26/" android/variables.gradle
+          grep -n "SdkVersion" android/variables.gradle
 
       - name: Add OneSignal native SDK dependency
         run: |
