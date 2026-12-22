@@ -32,27 +32,36 @@ jobs:
           echo "Configuring Forex Signals App..."
 
           sed -i "s/appId: '.*'/appId: 'co.median.android.mbawodo'/" capacitor.config.ts
-          sed -i "s#appName: '.*'#appName: 'Forex Signals - Buy & Sell'#" capacitor.config.ts
+          sed -i "s#appName: '.*'#appName: 'Forex Signals - Buy \\& Sell'#" capacitor.config.ts
 
           mkdir -p resources
-          if [ -f resources/icon.png ]; then
-            echo "App icon found: resources/icon.png"
-          else
+          test -f resources/icon.png || {
             echo "ERROR: resources/icon.png is missing"
             exit 1
-          fi
+          }
 
           if [ -f resources/splash.png ]; then
-            echo "Splash screen found: resources/splash.png"
+            echo "Splash screen found"
           else
-            echo "WARNING: resources/splash.png is missing"
+            echo "WARNING: resources/splash.png is missing; Capacitor will use its default"
           fi
 
-      - name: Install Capacitor
-        run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @capacitor-community/admob@8
+      - name: Install Capacitor (keep all Capacitor packages on v8)
+        run: |
+          npm install \
+            @capacitor/core@^8 \
+            @capacitor/cli@^8 \
+            @capacitor/android@^8 \
+            @capacitor/splash-screen@^8 \
+            @capacitor-community/admob@^8
 
       - name: Add Android platform
-        run: npx cap add android
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            echo "Android platform already exists; skipping cap add"
+          fi
 
       - name: Generate app icon & splash
         run: |
