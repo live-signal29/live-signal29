@@ -74,6 +74,8 @@ import {
 import Autoplay from "embla-carousel-autoplay";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AffiliateBannerCarousel } from "@/components/AffiliateBannerCarousel";
+import FreePremium from "./FreePremium";
+import { useSearchParams } from "react-router-dom";
 
 const PLAY_STORE_APP_URL =
   "https://play.google.com/store/apps/details?id=co.median.android.krkqyaz";
@@ -806,6 +808,9 @@ const Premium = () => {
     }
   };
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const freeTab = searchParams.get("tab") === "free";
+
   return (
     <div className="min-h-screen flex flex-col">
 
@@ -824,6 +829,34 @@ const Premium = () => {
       <main className="flex-1 container mx-auto px-4 py-8 max-w-7xl">
 
         <MT5CopierBanner />
+
+        <div className="mx-auto my-4 max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-1.5 shadow-sm">
+          <div className="grid grid-cols-2 gap-1">
+            {[
+              { free: false, label: "Premium Plans" },
+              { free: true, label: "Free Premium" },
+            ].map((t) => (
+              <button
+                key={t.label}
+                type="button"
+                aria-pressed={freeTab === t.free}
+                onClick={() => setSearchParams(t.free ? { tab: "free" } : {}, { replace: true })}
+                className={`min-h-12 rounded-xl px-3 text-xs sm:text-sm font-bold transition-colors ${
+                  freeTab === t.free
+                    ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/20"
+                    : "text-slate-600 dark:text-slate-300"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {freeTab && <FreePremium embedded />}
+
+        {!freeTab && (
+          <>
 
         <SpecialOfferBanner
           page="premium"
@@ -2027,6 +2060,8 @@ const Premium = () => {
 
         </Dialog>
 
+          </>
+        )}
       </main>
 
       <PaymentProofDialog open={!!proofParam} submissionId={proofParam} onClose={closeProofDialog} />

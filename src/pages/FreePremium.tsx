@@ -23,7 +23,7 @@ function Step({ n, title, last, children }: { n: number; title: string; last?: b
   );
 }
 
-export default function FreePremium() {
+export default function FreePremium({ embedded = false }: { embedded?: boolean }) {
   const [claim, setClaim] = useState<{ status: string; expires_at: string | null } | null>(null);
   const [link, setLink] = useState("");
 
@@ -47,7 +47,7 @@ export default function FreePremium() {
   const active = claim?.status === "approved" && claim.expires_at && new Date(claim.expires_at) > new Date();
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 p-4 pb-24">
+    <div className={embedded ? "mx-auto max-w-lg space-y-4" : "mx-auto max-w-lg space-y-4 p-4 pb-24"}>
       <header className="rounded-3xl bg-gradient-to-br from-emerald-600 to-sky-600 p-5 text-white">
         <Crown className="mb-2 h-8 w-8 text-amber-300" />
         <h1 className="text-2xl font-bold leading-tight">Get 7 days of Premium free</h1>
