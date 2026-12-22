@@ -88,3 +88,6 @@ verify_jwt = false
 
 
 
+
+[functions.exness-premium]
+verify_jwt = false
