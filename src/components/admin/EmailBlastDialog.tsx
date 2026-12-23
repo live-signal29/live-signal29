@@ -26,6 +26,8 @@ https://t.me/Queenisupport_bot
 Open the app and choose a Premium plan to continue trading with confidence.`;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Telegram-login accounts have placeholder addresses that cannot receive mail
+const FAKE_EMAIL_RE = /@(telegram-login\.livesignals\.app|telegram\.invalid)$/i;
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -64,7 +66,7 @@ export default function EmailBlastDialog({ emails }: Props) {
     const out: string[] = [];
     for (const raw of emails) {
       const e = (raw || "").trim().toLowerCase();
-      if (EMAIL_RE.test(e) && !seen.has(e)) {
+      if (EMAIL_RE.test(e) && !FAKE_EMAIL_RE.test(e) && !seen.has(e)) {
         seen.add(e);
         out.push(e);
       }
