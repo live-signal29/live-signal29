@@ -13,6 +13,28 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
+const TEMPLATES = {
+  expiring: `Hello {name} 👋
+
+Thank you for being a Premium member. Your Premium is about to end or has just ended.
+
+Renew now so you don't miss:
+• Instant access to all live signals
+• Complete entry, take-profit and stop-loss levels
+• Priority support from our team
+
+We would love to have you stay with us 💚`,
+  inactive: `Hello {name} 👋
+
+We miss you! It has been a while since your last visit.
+
+New signals and market ideas are waiting for you in the app. You can also get 7 days of Premium free: open Premium, then tap "Free Premium".
+
+Come back and take a look. If you need any help, just reply here. 💚
+
+Trading carries risk, so always manage it carefully.`,
+};
+
 const day = (v?: string | null) => (v ? new Date(v).toLocaleDateString() : "never");
 
 export default function FreePremiumAdmin() {
@@ -77,6 +99,8 @@ export default function FreePremiumAdmin() {
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm text-muted-foreground">{rows.length} user(s)</span>
           <TelegramBroadcastDialog
+            key={tab}
+            template={TEMPLATES[tab as "expiring" | "inactive"]}
             userIds={rows.map((r) => r.id)}
             connectedIds={new Set(rows.filter((r) => r.has_telegram).map((r) => r.id))}
           />

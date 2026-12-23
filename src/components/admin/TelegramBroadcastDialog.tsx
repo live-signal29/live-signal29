@@ -26,11 +26,13 @@ type Props = {
   /** user ids that have Telegram connected (any user) */
   connectedIds: Set<string>;
   onDone?: () => void;
+  /** starting text; defaults to the expired-trial message */
+  template?: string;
 };
 
-export default function TelegramBroadcastDialog({ userIds, connectedIds, onDone }: Props) {
+export default function TelegramBroadcastDialog({ userIds, connectedIds, onDone, template = EXPIRED_TRIAL_TEMPLATE }: Props) {
   const [open, setOpen] = useState(false);
-  const [message, setMessage] = useState(EXPIRED_TRIAL_TEMPLATE);
+  const [message, setMessage] = useState(template);
   const [buttons, setButtons] = useState(true);
   const [sending, setSending] = useState(false);
 
@@ -116,7 +118,7 @@ export default function TelegramBroadcastDialog({ userIds, connectedIds, onDone 
           </label>
 
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => setMessage(EXPIRED_TRIAL_TEMPLATE)} disabled={sending}>
+            <Button variant="ghost" onClick={() => setMessage(template)} disabled={sending}>
               Reset text
             </Button>
             <Button onClick={send} disabled={sending || reachable === 0} className="flex-1">
