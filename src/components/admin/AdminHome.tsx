@@ -58,6 +58,12 @@ const SOURCES: Record<string, Source> = {
     pendingLabel: "To approve",
     pendingFilter: (q) => q.eq("status", "pending"),
   },
+  "free-premium": {
+    table: "exness_claims",
+    totalLabel: "Requests",
+    pendingLabel: "Pending",
+    pendingFilter: (q) => q.eq("status", "pending"),
+  },
   licenses: {
     table: "license_orders",
     totalLabel: "Orders",
