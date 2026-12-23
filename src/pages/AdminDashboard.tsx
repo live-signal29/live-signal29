@@ -117,6 +117,9 @@ const QuickSignalPaste = lazyWithRetry(
   () => import("@/components/admin/QuickSignalPaste")
 );
 
+const FreePremiumAdmin = lazyWithRetry(
+  () => import("@/components/admin/FreePremiumAdmin")
+);
 const AdminHome = lazyWithRetry(
   () => import("@/components/admin/AdminHome")
 );
@@ -222,6 +225,12 @@ const menuItems = [
     label: "Performance",
     icon: BarChart3,
     color: "text-indigo-600",
+  },
+  {
+    id: "free-premium",
+    label: "Free Premium",
+    icon: Ticket,
+    color: "text-emerald-600",
   },
   {
     id: "coupons",
@@ -876,6 +885,8 @@ const AdminDashboard = () => {
           {activeTab === "performance" && (
             <PerformanceManagement />
           )}
+
+          {activeTab === "free-premium" && <FreePremiumAdmin />}
 
           {activeTab === "coupons" && (
             <CouponManagement />
