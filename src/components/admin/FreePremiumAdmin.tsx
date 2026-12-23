@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import TelegramBroadcastDialog from "@/components/admin/TelegramBroadcastDialog";
+import EmailBlastDialog from "@/components/admin/EmailBlastDialog";
+import AppNotificationBox from "@/components/admin/AppNotificationBox";
 
 const db = supabase as any;
 const TABS = [
@@ -34,6 +36,14 @@ Come back and take a look. If you need any help, just reply here. 💚
 
 Trading carries risk, so always manage it carefully.`,
 };
+
+const SUBJECTS = {
+  expiring: "Your Premium is ending - stay with us",
+  inactive: "We miss you! Come back and take a look",
+};
+// emails cannot fill in {name}
+const emailText = (t: string) =>
+  `${t.replace("Hello {name} 👋", "Hello 👋").replace("just reply here", "contact our support")}\n\nhttps://livesignals29.online/premium`;
 
 const day = (v?: string | null) => (v ? new Date(v).toLocaleDateString() : "never");
 
@@ -96,13 +106,28 @@ export default function FreePremiumAdmin() {
       </div>
 
       {isUsers && rows.length > 0 && (
-        <div className="flex items-center justify-between gap-2">
+        <div className="space-y-2">
           <span className="text-sm text-muted-foreground">{rows.length} user(s)</span>
-          <TelegramBroadcastDialog
-            key={tab}
-            template={TEMPLATES[tab as "expiring" | "inactive"]}
+          <div className="flex flex-wrap gap-2">
+            <TelegramBroadcastDialog
+              key={`tg-${tab}`}
+              template={TEMPLATES[tab as "expiring" | "inactive"]}
+              userIds={rows.map((r) => r.id)}
+              connectedIds={new Set(rows.filter((r) => r.has_telegram).map((r) => r.id))}
+            />
+            {/* email only for those who cannot be reached on Telegram */}
+            <EmailBlastDialog
+              key={`mail-${tab}`}
+              subject={SUBJECTS[tab as "expiring" | "inactive"]}
+              template={emailText(TEMPLATES[tab as "expiring" | "inactive"])}
+              emails={rows.filter((r) => !r.has_telegram).map((r) => r.email)}
+            />
+          </div>
+          <AppNotificationBox
+            key={`app-${tab}`}
             userIds={rows.map((r) => r.id)}
-            connectedIds={new Set(rows.filter((r) => r.has_telegram).map((r) => r.id))}
+            title={SUBJECTS[tab as "expiring" | "inactive"]}
+            template={TEMPLATES[tab as "expiring" | "inactive"].replace("just reply here", "contact our support")}
           />
         </div>
       )}

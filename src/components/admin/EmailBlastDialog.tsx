@@ -55,11 +55,13 @@ async function copyText(text: string): Promise<boolean> {
 type Props = {
   /** emails of the users currently selected in the table */
   emails: string[];
+  subject?: string;
+  template?: string;
 };
 
-export default function EmailBlastDialog({ emails }: Props) {
-  const [subject, setSubject] = useState(DEFAULT_SUBJECT);
-  const [body, setBody] = useState(DEFAULT_BODY);
+export default function EmailBlastDialog({ emails, subject: startSubject = DEFAULT_SUBJECT, template = DEFAULT_BODY }: Props) {
+  const [subject, setSubject] = useState(startSubject);
+  const [body, setBody] = useState(template);
 
   const list = useMemo(() => {
     const seen = new Set<string>();
