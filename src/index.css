@@ -335,3 +335,10 @@ body {
     backdrop-filter: none !important;
   }
 }
+
+/* bars must be solid when blur is off, or page text shows through them */
+@media (hover: none) and (pointer: coarse) {
+  header[class*="backdrop-blur"] { background-color: hsl(var(--background)) !important; }
+  [class*="bg-card/70"][class*="backdrop-blur"] { background-color: hsl(var(--card)) !important; }
+  [class*="bg-white/95"][class*="backdrop-blur"] { background-color: #fff !important; }
+}
