@@ -341,4 +341,5 @@ body {
   header[class*="backdrop-blur"] { background-color: hsl(var(--background)) !important; }
   [class*="bg-card/70"][class*="backdrop-blur"] { background-color: hsl(var(--card)) !important; }
   [class*="bg-white/95"][class*="backdrop-blur"] { background-color: #fff !important; }
+  [class*="bg-background/95"][class*="backdrop-blur"] { background-color: hsl(var(--background)) !important; }
 }
