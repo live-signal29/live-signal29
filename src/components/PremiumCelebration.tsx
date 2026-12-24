@@ -208,6 +208,61 @@ const PremiumCelebration = () => {
     };
   }, [isAdminRoute, show]);
 
+  // Free weekly premium approved: the database adds a notification, which
+  // arrives live (no refresh) or is picked up when the user returns to the app.
+  useEffect(() => {
+    if (isAdminRoute) return;
+    let cancelled = false;
+    let channel: any = null;
+
+    const check = async () => {
+      try {
+        const { data: auth } = await supabase.auth.getUser();
+        if (!auth.user || cancelled) return;
+        const { data } = await db
+          .from("notifications")
+          .select("id")
+          .eq("user_id", auth.user.id)
+          .eq("type", "exness_approved")
+          .gt("created_at", new Date(Date.now() - RECENT_MS).toISOString())
+          .order("created_at", { ascending: false })
+          .limit(1);
+        const id = data?.[0]?.id;
+        const key = `ls_celebrated_exness_${auth.user.id}`;
+        const done = readSet(key);
+        if (!id || done.includes(id) || cancelled) return;
+        writeSet(key, [...done, id]);
+        show("Free weekly Premium");
+      } catch {
+        /* ignore, try again next time */
+      }
+    };
+
+    const listen = async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user || cancelled) return;
+      channel = supabase
+        .channel(`exness-celebrate-${auth.user.id}-${Date.now()}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${auth.user.id}` },
+          (payload: any) => payload.new?.type === "exness_approved" && check()
+        )
+        .subscribe();
+    };
+
+    check();
+    listen();
+    const onVisible = () => document.visibilityState === "visible" && check();
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
+      if (channel) supabase.removeChannel(channel);
+    };
+  }, [isAdminRoute, show]);
+
   if (!info) return null;
 
   return (
