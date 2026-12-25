@@ -16,6 +16,16 @@ import { notifySubscriptionUpdated } from "@/lib/subscriptionEvents";
 
 export { PREMIUM_PRODUCT_ID, LIFETIME_PRODUCT_ID };
 
+// The native bridge reports the actual installed Android package. This is
+// important because all three apps load the same remotely hosted web app.
+function getPlayPackageName(): string {
+  try {
+    return window.NativeBilling?.getPackageName?.() || "co.median.android.krkqyaz";
+  } catch {
+    return "co.median.android.krkqyaz";
+  }
+}
+
 // Base plan IDs — must exactly match the base plans created under the
 // "premium" subscription in Play Console (and the values the admin panel
 // stores in profiles.subscription_plan).
@@ -53,7 +63,7 @@ export async function verifyPlayPurchase(
 ): Promise<{ state: "active" | "pending" | "failed"; message?: string }> {
   const { data, error } = await supabase.functions.invoke(
     "verify-play-purchase",
-    { body: { purchaseToken, productId } }
+    { body: { purchaseToken, productId, packageName: getPlayPackageName() } }
   );
 
   if (error) {
