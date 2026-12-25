@@ -14,7 +14,21 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { GoogleAuth } from "npm:google-auth-library@9";
 
-const PACKAGE_NAME = "co.median.android.krkqyaz";
+const PACKAGES = ["co.median.android.krkqyaz", "co.median.android.mbawodo", "co.median.android.odrkwln"];
+
+// Ask Google for this token under each of our apps; return the one that knows it.
+async function playGet(path: string, token: string) {
+  let out = { res: null as unknown as Response, pkg: PACKAGES[0] };
+  for (const pkg of PACKAGES) {
+    const res = await fetch(
+      `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${pkg}/${path}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    out = { res, pkg };
+    if (res.ok) break;
+  }
+  return out;
+}
 
 const PRODUCTS: Record<string, { plan: "weekly" | "6m" | "lifetime"; label: string; amount: number }> = {
   chinese_bot_weekly: { plan: "weekly", label: "Weekly", amount: 7 },
@@ -107,9 +121,9 @@ Deno.serve(async (req: Request) => {
     }
 
     const accessToken = await googleAccessToken();
-    const base = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}/purchases/products/${productId}/tokens/${encodeURIComponent(purchaseToken)}`;
-
-    const gRes = await fetch(base, { headers: { Authorization: `Bearer ${accessToken}` } });
+    const path = `purchases/products/${productId}/tokens/${encodeURIComponent(purchaseToken)}`;
+    const { res: gRes, pkg } = await playGet(path, accessToken);
+    const base = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${pkg}/${path}`;
     const purchase = await gRes.json();
     if (!gRes.ok) {
       console.error("Google verification failed (license):", JSON.stringify(purchase));
