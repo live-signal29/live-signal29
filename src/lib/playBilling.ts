@@ -53,6 +53,7 @@ export type PurchaseOutcome =
 // ---------- global typings ----------
 
 interface NativeBillingBridge {
+  getPackageName: () => string;
   getOffers: (callbackId: string, productId: string) => void;
   purchase: (
     callbackId: string,
