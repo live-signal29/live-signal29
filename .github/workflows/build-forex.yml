@@ -419,6 +419,12 @@ jobs:
 
               // ---------- JS API ----------
 
+              /** Actual Android package for per-app Play purchase verification. */
+              @JavascriptInterface
+              public String getPackageName() {
+                  return activity.getPackageName();
+              }
+
               /** Prices for every base plan of a subscription product. */
               @JavascriptInterface
               public void getOffers(final String id, final String productId) {
