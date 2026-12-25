@@ -15,7 +15,14 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { GoogleAuth } from "npm:google-auth-library@9";
 
-const PACKAGE_NAME = "co.median.android.krkqyaz";
+// Explicit allowlist: each Play app is verified against its own package.
+// Default remains the already-working krkqyaz app for older clients.
+const DEFAULT_PACKAGE_NAME = "co.median.android.krkqyaz";
+const ALLOWED_PACKAGE_NAMES = new Set([
+  "co.median.android.krkqyaz",
+  "co.median.android.mbawodo",
+  "co.median.android.odrkwln",
+]);
 const PREMIUM_PRODUCT_ID = "premium";
 // One-time (non-renewing) Play Console product backing the Lifetime plan.
 const LIFETIME_PRODUCT_ID = "premium_lifetime";
@@ -60,6 +67,12 @@ Deno.serve(async (req: Request) => {
   try {
     const body = await req.json().catch(() => ({}));
 
+    const requestedPackage = typeof body.packageName === "string" ? body.packageName : DEFAULT_PACKAGE_NAME;
+    if (!ALLOWED_PACKAGE_NAMES.has(requestedPackage)) {
+      return json({ success: false, error: "Unsupported Play package" }, 400);
+    }
+    const packageName = requestedPackage;
+
     // Setup check (no secrets returned)
     if (body.action === "config_check") {
       const has = !!Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON");
@@ -72,7 +85,7 @@ Deno.serve(async (req: Request) => {
           tokenOk = true;
           // Probe the Play API with a dummy token: 401/403 = service account lacks Play Console permission
           const r = await fetch(
-            `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}/purchases/subscriptionsv2/tokens/config-check-dummy-token`,
+            `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/subscriptionsv2/tokens/config-check-dummy-token`,
             { headers: { Authorization: `Bearer ${t}` } },
           );
           const j = await r.json().catch(() => ({}));
@@ -81,7 +94,7 @@ Deno.serve(async (req: Request) => {
           error = String(e).slice(0, 200);
         }
       }
-      return json({ package: PACKAGE_NAME, hasServiceAccount: has, tokenOk, playApi, error });
+      return json({ package: packageName, hasServiceAccount: has, tokenOk, playApi, error });
     }
 
     const { productId, purchaseToken } = body;
@@ -105,7 +118,7 @@ Deno.serve(async (req: Request) => {
     // ---------- Lifetime: one-time (non-renewing) product ----------
     if (productId === LIFETIME_PRODUCT_ID) {
       const gRes = await fetch(
-        `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}/purchases/products/${LIFETIME_PRODUCT_ID}/tokens/${encodeURIComponent(purchaseToken)}`,
+        `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/products/${LIFETIME_PRODUCT_ID}/tokens/${encodeURIComponent(purchaseToken)}`,
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       const purchase = await gRes.json();
@@ -138,7 +151,7 @@ Deno.serve(async (req: Request) => {
       // Acknowledge within 3 days or Google refunds the purchase
       if (purchase.acknowledgementState === 0) {
         const ack = await fetch(
-          `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}/purchases/products/${LIFETIME_PRODUCT_ID}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
+          `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/products/${LIFETIME_PRODUCT_ID}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
           {
             method: "POST",
             headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
@@ -197,7 +210,7 @@ Deno.serve(async (req: Request) => {
 
     // Ask Google about this token
     const gRes = await fetch(
-      `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`,
+      `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`,
       { headers: { Authorization: `Bearer ${accessToken}` } },
     );
     const sub = await gRes.json();
@@ -235,7 +248,7 @@ Deno.serve(async (req: Request) => {
     // Acknowledge within 3 days or Google refunds the purchase
     if (sub.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING") {
       const ack = await fetch(
-        `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}/purchases/subscriptions/${PREMIUM_PRODUCT_ID}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
+        `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/subscriptions/${PREMIUM_PRODUCT_ID}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
         {
           method: "POST",
           headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
