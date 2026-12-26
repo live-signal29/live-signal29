@@ -773,11 +773,14 @@ jobs:
           KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
 
-      - name: Upload AAB
-        uses: actions/upload-artifact@v4
+      - name: Rename AAB
+        run: cp android/app/build/outputs/bundle/release/app-release.aab forex-signals.aab
+
+      - name: Upload AAB (direct file, no zip)
+        uses: actions/upload-artifact@v7
         with:
-          name: forex-release-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: forex-signals.aab
+          archive: false
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
