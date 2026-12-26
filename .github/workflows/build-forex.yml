@@ -673,11 +673,27 @@ jobs:
                       }
                   }
               }
-              purchaseCallbackId = id;
-              BillingResult launch = client.launchBillingFlow(activity, builder.build());
-              if (launch.getResponseCode() != BillingClient.BillingResponseCode.OK) {
-                  purchaseCallbackId = null;
-                  fail(id, "error", launch.getDebugMessage());
+              Runnable go = () -> {
+                  purchaseCallbackId = id;
+                  BillingResult launch = client.launchBillingFlow(activity, builder.build());
+                  if (launch.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                      purchaseCallbackId = null;
+                      fail(id, "error", launch.getDebugMessage());
+                  }
+              };
+              // Plan badalne se pehle purani subscription phone par bhi "acknowledged" honi chahiye
+              Purchase old = null;
+              for (Purchase p : ownedList) {
+                  if (p.getProducts().contains(productId) && p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                      old = p;
+                      break;
+                  }
+              }
+              if (old != null && !old.isAcknowledged()) {
+                  client.acknowledgePurchase(com.android.billingclient.api.AcknowledgePurchaseParams.newBuilder()
+                          .setPurchaseToken(old.getPurchaseToken()).build(), r -> activity.runOnUiThread(go));
+              } else {
+                  go.run();
               }
           }));'''
           patch("BillingBridge.java",
@@ -688,7 +704,10 @@ jobs:
           patch("BillingBridge.java", r"/\*\* Opens the Play Store's own",
                 lambda m: '''@JavascriptInterface
               public void restart() {
-                  activity.runOnUiThread(activity::recreate);
+                  activity.runOnUiThread(() -> {
+                      client.endConnection(); // purana client payment ka jawab na khaye
+                      activity.recreate();
+                  });
               }
 
               ''' + m.group(0))
