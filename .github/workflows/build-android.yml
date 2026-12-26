@@ -14,7 +14,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -29,7 +29,7 @@ jobs:
         run: npm run build
 
       - name: Install Capacitor
-        run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @capacitor-community/admob@8
+        run: npm install @capacitor/core@^8 @capacitor/cli@^8 @capacitor/android@^8 @capacitor/splash-screen@^8 @capacitor-community/admob@8
 
       - name: Add Android platform
         run: npx cap add android
@@ -621,6 +621,62 @@ jobs:
               }
           }
           EOF
+
+      - name: Plan change and screen refresh fix
+        run: |
+          python3 - << 'PY'
+          # Workflow ke dauran chalta hai: plan badalne ki ijazat.
+          import glob, re, sys
+
+          def patch(name, old, new, after=None):
+              files = glob.glob("android/app/src/main/java/**/" + name, recursive=True)
+              if len(files) != 1:
+                  sys.exit(name + " nahi mila")
+              s = open(files[0]).read()
+              start = s.index(after) if after else 0
+              m = re.compile(old, re.S).search(s, start)
+              if not m:
+                  sys.exit("Patch ki jagah nahi mili: " + name)
+              open(files[0], "w").write(s[:m.start()] + new(m) + s[m.end():])
+              print("patched", files[0])
+
+          # 1) Pehle se subscription ho to Google se "replace" karwao
+          NEW = '''QueryPurchasesParams owned = QueryPurchasesParams.newBuilder()
+                  .setProductType(BillingClient.ProductType.SUBS).build();
+          client.queryPurchasesAsync(owned, (ownedResult, ownedList) -> activity.runOnUiThread(() -> {
+              if (ownedResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                  for (Purchase p : ownedList) {
+                      if (p.getProducts().contains(productId)
+                              && p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                          builder.setSubscriptionUpdateParams(BillingFlowParams.SubscriptionUpdateParams.newBuilder()
+                                  .setOldPurchaseToken(p.getPurchaseToken())
+                                  .setSubscriptionReplacementMode(
+                                          BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION)
+                                  .build());
+                          break;
+                      }
+                  }
+              }
+              purchaseCallbackId = id;
+              BillingResult launch = client.launchBillingFlow(activity, builder.build());
+              if (launch.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                  purchaseCallbackId = null;
+                  fail(id, "error", launch.getDebugMessage());
+              }
+          }));'''
+          patch("BillingBridge.java",
+                r"purchaseCallbackId = id;\s*BillingResult launch = client\.launchBillingFlow\(activity, builder\.build\(\)\);\s*if \(launch[^{]*\{[^}]*\}",
+                lambda m: NEW, after="public void purchase(final String id")
+
+          # 2) Payment ke baad screen dobara banane ke liye window.NativeBilling.restart()
+          patch("BillingBridge.java", r"/\*\* Opens the Play Store's own",
+                lambda m: '''@JavascriptInterface
+              public void restart() {
+                  activity.runOnUiThread(activity::recreate);
+              }
+
+              ''' + m.group(0))
+          PY
 
       - name: Set app version
         run: |
