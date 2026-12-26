@@ -16,16 +16,6 @@ import { notifySubscriptionUpdated } from "@/lib/subscriptionEvents";
 
 export { PREMIUM_PRODUCT_ID, LIFETIME_PRODUCT_ID };
 
-// The native bridge reports the actual installed Android package. This is
-// important because all three apps load the same remotely hosted web app.
-function getPlayPackageName(): string {
-  try {
-    return window.NativeBilling?.getPackageName?.() || "co.median.android.krkqyaz";
-  } catch {
-    return "co.median.android.krkqyaz";
-  }
-}
-
 // Base plan IDs — must exactly match the base plans created under the
 // "premium" subscription in Play Console (and the values the admin panel
 // stores in profiles.subscription_plan).
@@ -63,7 +53,7 @@ export async function verifyPlayPurchase(
 ): Promise<{ state: "active" | "pending" | "failed"; message?: string }> {
   const { data, error } = await supabase.functions.invoke(
     "verify-play-purchase",
-    { body: { purchaseToken, productId, packageName: getPlayPackageName() } }
+    { body: { purchaseToken, productId } }
   );
 
   if (error) {
@@ -87,6 +77,12 @@ export async function verifyPlayPurchase(
   if (data?.pending) return { state: "pending", message: data?.error };
   console.error("Purchase not active:", data);
   return { state: "failed", message: data?.error ?? data?.details };
+}
+
+// Google Play ki payment screen ke baad WebView mein safed dabbe aate hain;
+// app ki screen dobara banane se theek ho jate hain. Purani builds mein yeh kuchh nahi karta.
+function refreshNativeScreen() {
+  setTimeout(() => (window as any).NativeBilling?.restart?.(), 1500);
 }
 
 export function usePlayBilling() {
@@ -133,6 +129,7 @@ export function usePlayBilling() {
         const verified = await verifyPlayPurchase(outcome.purchaseToken);
         if (verified.state === "active") {
           notifySubscriptionUpdated();
+          refreshNativeScreen();
           return { status: "success" };
         }
         return {
@@ -174,6 +171,7 @@ export function usePlayBilling() {
       const verified = await verifyPlayPurchase(outcome.purchaseToken, LIFETIME_PRODUCT_ID);
       if (verified.state === "active") {
         notifySubscriptionUpdated();
+        refreshNativeScreen();
         return { status: "success" };
       }
       return {
