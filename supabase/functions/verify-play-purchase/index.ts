@@ -20,14 +20,21 @@ const PACKAGES = ["co.median.android.krkqyaz", "co.median.android.mbawodo", "co.
 // Ask Google for this token under each of our apps; return the one that knows it.
 async function playGet(path: string, token: string) {
   let out = { res: null as unknown as Response, pkg: PACKAGES[0] };
+  const errors: string[] = [];
   for (const pkg of PACKAGES) {
     const res = await fetch(
       `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${pkg}/${path}`,
       { headers: { Authorization: `Bearer ${token}` } },
     );
     out = { res, pkg };
-    if (res.ok) break;
+    if (res.ok) return out;
+    const info = await res.clone().json().catch(() => null);
+    errors.push(`${pkg.split(".").pop()}: ${res.status} ${info?.error?.message ?? ""}`);
   }
+  // Show what Google said for every app, not only the last one tried.
+  const message = `[v3] ${errors.join(" | ")}`;
+  console.error(message);
+  out.res = new Response(JSON.stringify({ error: { message } }), { status: out.res.status });
   return out;
 }
 const PREMIUM_PRODUCT_ID = "premium";
