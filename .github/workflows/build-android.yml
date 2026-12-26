@@ -648,10 +648,16 @@ jobs:
                   for (Purchase p : ownedList) {
                       if (p.getProducts().contains(productId)
                               && p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                          com.android.billingclient.api.AccountIdentifiers ids = p.getAccountIdentifiers();
+                          String owner = ids == null ? null : ids.getObfuscatedAccountId();
+                          if (owner != null && !owner.isEmpty() && !owner.equals(accountId)) {
+                              // Google sirf purani ID ke saath plan badalta hai; server naye login ko premium deta hai
+                              builder.setObfuscatedAccountId(owner);
+                          }
                           builder.setSubscriptionUpdateParams(BillingFlowParams.SubscriptionUpdateParams.newBuilder()
                                   .setOldPurchaseToken(p.getPurchaseToken())
                                   .setSubscriptionReplacementMode(
-                                          BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION)
+                                          BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE)
                                   .build());
                           break;
                       }
