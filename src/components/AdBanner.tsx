@@ -1,12 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useSubscriptionAccess } from "@/hooks/useSubscriptionAccess";
 import { isNativeApp, showBanner, removeBanner } from "@/lib/admob";
 import { usePlayBilling } from "@/hooks/usePlayBilling";
 
-// Google Play ki purchases app khulte hi khud sync hon (Restore dabane ki zarurat nahi).
-let playSynced = false;
 
 // Banner is shown ONLY on these screens, only to logged-in users (premium too while SHOW_ADS_TO_PREMIUM is on).
 // Never on login / signup / premium / payment / settings / admin pages.
@@ -44,13 +42,38 @@ const AdBanner = () => {
     document.head.appendChild(style);
   }, []);
 
+  // Payment ka jawab app tak na pahunche to bhi premium mil jaye: app khulte hi,
+  // wapas aate hi aur (premium na ho to) har 10 second baad phone ki purchases server se verify hoti hain.
+  const restoreRef = useRef(restorePurchases);
+  restoreRef.current = restorePurchases;
+
   useEffect(() => {
-    if (!loggedIn || playSynced) return;
-    playSynced = true;
-    restorePurchases().catch(() => {
-      playSynced = false;
-    });
-  }, [loggedIn, restorePurchases]);
+    if (!loggedIn || !isNativeApp()) return;
+    let last = 0;
+    let busy = false;
+    const sync = async () => {
+      if (busy || document.hidden || Date.now() - last < 8000) return;
+      busy = true;
+      last = Date.now();
+      try {
+        await restoreRef.current();
+      } catch {
+        // agli dafa dobara koshish hogi
+      } finally {
+        busy = false;
+      }
+    };
+    sync();
+    // Premium na ho to har 10 second; premium user ke liye sirf app kholne/wapas aane par.
+    const timer = isPremium ? undefined : window.setInterval(sync, 10000);
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [loggedIn, isPremium]);
 
   useEffect(() => {
     if (!isNativeApp()) return;
