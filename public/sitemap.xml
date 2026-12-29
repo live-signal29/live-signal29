@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://livesignals29.online/about</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://livesignals29.online/terms</loc>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://livesignals29.online/privacy</loc>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://livesignals29.online/delete-account</loc>
-    <priority>0.3</priority>
-  </url>
+  <url><loc>https://livesignals29.online/</loc></url>
+  <url><loc>https://livesignals29.online/about</loc></url>
+  <url><loc>https://livesignals29.online/contact</loc></url>
+  <url><loc>https://livesignals29.online/learn</loc></url>
+  <url><loc>https://livesignals29.online/terms</loc></url>
+  <url><loc>https://livesignals29.online/privacy</loc></url>
+  <url><loc>https://livesignals29.online/delete-account</loc></url>
+  <url><loc>https://livesignals29.online/learn/stop-loss</loc></url>
+  <url><loc>https://livesignals29.online/learn/risk-per-trade</loc></url>
+  <url><loc>https://livesignals29.online/learn/gold-basics</loc></url>
+  <url><loc>https://livesignals29.online/learn/reading-a-signal</loc></url>
+  <url><loc>https://livesignals29.online/learn/leverage</loc></url>
+  <url><loc>https://livesignals29.online/learn/trading-journal</loc></url>
 </urlset>
