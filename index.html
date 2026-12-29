@@ -95,6 +95,22 @@
       "description": "Real-time forex signals, gold signal (XAUUSD), crypto and commodities trading signals with professional chart analysis."
     }
     </script>
+      <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z4GCNP443C"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      // Website visitors are counted with cookies only after they accept; the apps are always on.
+      var inApp = !!window.NativeBrowser || /median|gonative/i.test(navigator.userAgent);
+      var accepted = false;
+      try { accepted = localStorage.getItem('cookie_consent') === 'accepted'; } catch (e) {}
+      gtag('consent', 'default', {
+        analytics_storage: inApp || accepted ? 'granted' : 'denied',
+        ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
+      });
+      gtag('js', new Date());
+      gtag('config', 'G-Z4GCNP443C');
+    </script>
   </head>
 
   <body>
