@@ -3,6 +3,7 @@ import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
 import "./index.css";
 import "./i18n";
+import "./lib/siteExtras";
 import { loadGoogleTranslate } from "./lib/googleTranslate";
 import { tryTelegramDeepLogin } from "./lib/telegramDeepLogin";
 import { restoreSession, startSessionBackup } from "./lib/sessionPersistence";
