@@ -336,8 +336,17 @@ body {
   }
 }
 
-/* Swipe down must never reload the page and wipe a form */
-html,
-body {
-  overscroll-behavior-y: contain;
+/* bars must be solid when blur is off, or page text shows through them */
+@media (hover: none) and (pointer: coarse) {
+  header[class*="backdrop-blur"] { background-color: hsl(var(--background)) !important; }
+  [class*="bg-card/70"][class*="backdrop-blur"] { background-color: hsl(var(--card)) !important; }
+  [class*="bg-white/95"][class*="backdrop-blur"] { background-color: #fff !important; }
+  [class*="bg-background/95"][class*="backdrop-blur"] { background-color: hsl(var(--background)) !important; }
+}
+
+/* Light theme: pale grey text was hard to read. Only elements that already set a
+   separate dark-mode colour are changed, so text on dark panels is left alone. */
+html:not(.dark) .text-slate-300[class*="dark:text-"],
+html:not(.dark) .text-slate-400[class*="dark:text-"] {
+  color: #5b6779;
 }
