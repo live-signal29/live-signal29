@@ -50,6 +50,12 @@ const Privacy = () => {
                 We use cookies to enhance your experience on our website. You can choose to disable 
                 cookies through your browser settings, but this may affect some features of our service.
               </p>
+              <p className="mt-3 text-muted-foreground leading-relaxed">
+                We use Google Analytics to understand how the website and apps are used, such as pages
+                visited, device type and approximate location. On the website, analytics cookies are set
+                only if you accept them. Google processes this data under its own privacy policy:
+                https://policies.google.com/privacy
+              </p>
             </section>
 
             <section className="mb-8">
