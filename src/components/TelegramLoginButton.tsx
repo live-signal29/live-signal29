@@ -306,7 +306,7 @@ export default function TelegramLoginButton({
             <button
               type="button"
               onClick={() => openExternal(waiting.url)}
-              className="rounded-lg bg-[#229ED9] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
+              className="rounded-lg bg-[#1a7bb0] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
             >
               Open Telegram again
             </button>
@@ -337,7 +337,7 @@ export default function TelegramLoginButton({
         type="button"
         onClick={begin}
         disabled={starting}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#229ED9] text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1a7bb0] text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
       >
         <Send className="h-4 w-4" />
         {starting ? "Opening Telegram…" : label || (mode === "link" ? "Connect Telegram" : "Continue with Telegram")}
