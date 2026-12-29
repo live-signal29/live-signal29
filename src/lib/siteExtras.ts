@@ -6,6 +6,7 @@ const PAGES: Record<string, [string, string]> = {
   "/terms": ["Terms of Service | Live Signals", "The terms for using the Live Signals website and apps."],
   "/privacy": ["Privacy Policy | Live Signals", "What data Live Signals collects, why, and the choices you have."],
   "/delete-account": ["Delete Your Account | Live Signals", "How to delete your Live Signals account and data."],
+  "/contact": ["Contact Us | Live Signals", "Reach the Live Signals team."],
   "/login": ["Log In | Live Signals", "Log in to see live Gold, Forex and Crypto trading signals."],
   "/signup": ["Create a Free Account | Live Signals", "Sign up for live trading signals and alerts."],
 };
