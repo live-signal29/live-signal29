@@ -407,7 +407,7 @@ dark:text-slate-100
             onClick={() => setShowPassword(!showPassword)}
             className="
               absolute
-              right-3
+              right-1 flex h-11 w-11 items-center justify-center
               top-1/2
               -translate-y-1/2
 
