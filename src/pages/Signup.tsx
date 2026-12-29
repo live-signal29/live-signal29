@@ -14,6 +14,8 @@ const Signup = () => {
 const [fullName, setFullName] = useState("");
 const [email, setEmail] = useState("");
 const [password, setPassword] = useState("");
+// honeypot: people never see this field, form-filling bots do fill it
+const [website, setWebsite] = useState("");
 const [showPassword, setShowPassword] = useState(false);
 const [termsAccepted, setTermsAccepted] = useState(false);
 const [loading, setLoading] = useState(false);
@@ -45,6 +47,7 @@ valid: /[a-z]/.test(password) && /[A-Z]/.test(password),
 
 const handleSignup = async (e: React.FormEvent) => {
 e.preventDefault();
+if (website) return;
 
 const cleanName = fullName.trim();
 
@@ -356,6 +359,16 @@ dark:text-slate-100
       onSubmit={handleSignup}
       className="space-y-4"
     >
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{ position: "absolute", left: "-9999px", width: 1, height: 1 }}
+      />
 
       {/* Full Name */}
       <div>
