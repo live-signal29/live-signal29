@@ -7,6 +7,8 @@ const PLAY = "https://play.google.com/store/apps/details?id=co.median.android.kr
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {/* the app's bottom menu and chat button are for members, so hide them on public pages */}
+      <style>{'nav.fixed.bottom-0, button[aria-label="Live Support"] { display: none !important; }'}</style>
       <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
         <Link to="/" className="text-lg font-bold">Live Signals</Link>
         <nav className="flex items-center gap-4 text-sm">
