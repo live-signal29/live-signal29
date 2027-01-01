@@ -459,7 +459,7 @@ const AccountManagement = () => {
                     <div>
                       <h3 className="font-bold text-sm">Any Broker Account Accepted</h3>
                       <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                        We support <strong>Exness, XM, Deriv, Binomo, IC Markets, FBS, HFM</strong> and every other broker — any MT4/MT5 or broker-site login is accepted, as long as it&apos;s a genuine live trading account.
+                        We support <strong>Exness, JustMarkets, Deriv, Binomo, IC Markets, FBS, HFM</strong> and every other broker — any MT4/MT5 or broker-site login is accepted, as long as it&apos;s a genuine live trading account.
                       </p>
                     </div>
                   </div>
@@ -590,7 +590,7 @@ const AccountManagement = () => {
                     </div>
                     <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
                       <span className="font-semibold text-slate-800 dark:text-slate-200">
-                        Exness, XM, Deriv, Binomo, IC Markets, FBS, HFM
+                        Exness, JustMarkets, Deriv, Binomo, IC Markets, FBS, HFM
                       </span>{" "}
                       and every other broker — any MT4/MT5 or broker-site login is accepted, as long as it's a genuine live trading account.
                     </p>
@@ -634,7 +634,7 @@ const AccountManagement = () => {
                           <div className="relative">
                             <Building2 className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                             <Input
-                              placeholder="Exness / XM / IC Markets"
+                              placeholder="Exness / JustMarkets / IC Markets"
                               value={formData.preferred_broker}
                               onChange={(e) => setFormData({ ...formData, preferred_broker: e.target.value })}
                               className="h-11 pl-10 text-sm rounded-lg border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 focus-visible:ring-emerald-500/40"
@@ -728,7 +728,7 @@ const AccountManagement = () => {
                       <div className="relative">
                         <Globe className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                         <Input
-                          placeholder="e.g., Exness / XM / IC Markets app"
+                          placeholder="e.g., Exness / JustMarkets / IC Markets app"
                           value={formData.broker_site_name}
                           onChange={(e) => setFormData({ ...formData, broker_site_name: e.target.value })}
                           className="h-11 pl-10 text-sm rounded-lg border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 focus-visible:ring-emerald-500/40"
