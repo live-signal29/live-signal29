@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import exnessLogo from "@/assets/exness-logo-real.png";
-import xmLogo from "@/assets/xm-logo-real.png";
+import justMarketsLogo from "@/assets/justmarkets-logo.svg";
 import trendoLogo from "@/assets/trendo-logo.jpg";
 import { openExternal } from "@/lib/openExternal";
 
@@ -18,9 +18,9 @@ const brokers: {
     description: "Open Account Today",
   },
   {
-    name: "XM",
-    url: "https://www.xmwebsite.net/referral?token=8dCpm56oL4T6QLUFfmxdSg",
-    logo: xmLogo,
+    name: "JustMarkets",
+    url: "https://one.justmarkets.link/a/3trgr0bko6",
+    logo: justMarketsLogo,
     description: "Start Trading Now",
   },
   {

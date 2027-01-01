@@ -7,11 +7,11 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import exnessLogo from "@/assets/exness-logo-real.png";
-import xmLogo from "@/assets/xm-logo-real.png";
+import justMarketsLogo from "@/assets/justmarkets-logo.svg";
 import trendoLogo from "@/assets/trendo-logo.jpg";
 import { openExternal } from "@/lib/openExternal";
 
-const XM_URL = "https://www.xmwebsite.net/referral?token=8dCpm56oL4T6QLUFfmxdSg";
+const JUSTMARKETS_URL = "https://one.justmarkets.link/a/3trgr0bko6";
 const EXNESS_URL = "https://one.exnessonelink.com/a/vtkbbmje";
 const TRENDO_URL = "https://trendo.com/invite?market=googleplay&code=3317391";
 
@@ -31,11 +31,11 @@ type Broker = {
 
 const BROKERS: Broker[] = [
   {
-    name: "XM",
-    url: XM_URL,
-    logo: xmLogo,
+    name: "JustMarkets",
+    url: JUSTMARKETS_URL,
+    logo: justMarketsLogo,
     emoji: "🏆",
-    minDeposit: "$5",
+    minDeposit: "",
     ctaLabel: "Trade",
     ctaEmoji: "⚡",
     colorVar: "warning",
@@ -112,7 +112,7 @@ const BrokerCard = ({ broker }: { broker: Broker }) => {
         </span>
       </div>
       <div className="text-[8px] leading-none text-muted-foreground">
-        Min. <strong className={c.text}>{broker.minDeposit}</strong> · Regulated
+        {broker.minDeposit && <>Min. <strong className={c.text}>{broker.minDeposit}</strong> · </>}Regulated
       </div>
       <span className={`mt-0.5 inline-block rounded-full bg-gradient-to-br ${c.from} ${c.to} px-3 py-[3px] text-[10px] font-extrabold ${c.fg}`}>
         {broker.ctaEmoji} {broker.ctaLabel}

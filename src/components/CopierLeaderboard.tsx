@@ -458,7 +458,7 @@ export const CopierLeaderboard = () => {
               <p className="mt-0.5 text-[10px] sm:text-[11px] leading-relaxed text-muted-foreground">
                 We support{" "}
                 <span className="font-semibold text-foreground">
-                  Exness, XM, Deriv, Binomo, IC Markets, FBS, HFM
+                  Exness, JustMarkets, Deriv, Binomo, IC Markets, FBS, HFM
                 </span>{" "}
                 and every other broker — any MT4/MT5 or broker-site login is
                 accepted, as long as it's a genuine live trading account.
