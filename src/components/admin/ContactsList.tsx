@@ -35,6 +35,8 @@ function merge(rows: Row[]): Contact[] {
 }
 
 // quoted, and never read as a formula by Excel
+const SOURCES = ["All", "Copier", "Account Management", "Telegram Login", "License", "Profit Share", "Profile"];
+
 const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`;
 
 export default function ContactsList() {
@@ -42,6 +44,7 @@ export default function ContactsList() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "whatsapp" | "telegram">("all");
   const [search, setSearch] = useState("");
+  const [source, setSource] = useState("All");
 
   useEffect(() => {
     (supabase as any).rpc("admin_contact_list").then(({ data, error }: any) => {
@@ -51,24 +54,36 @@ export default function ContactsList() {
     });
   }, []);
 
+  const inFilter = useMemo(
+    () => contacts.filter((c) => filter === "all" || (filter === "whatsapp" ? c.whatsapp : c.username || c.tgId)),
+    [contacts, filter]
+  );
+  const count = (s: string) => (s === "All" ? inFilter.length : inFilter.filter((c) => c.sources.includes(s)).length);
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return contacts.filter(
+    return inFilter.filter(
       (c) =>
-        (filter === "all" || (filter === "whatsapp" ? c.whatsapp : c.username || c.tgId)) &&
+        (source === "All" || c.sources.includes(source)) &&
         (!q || [c.name, c.whatsapp, c.username, c.email].some((v) => v.toLowerCase().includes(q)))
     );
-  }, [contacts, filter, search]);
+  }, [inFilter, source, search]);
 
   const download = () => {
-    const rows = [
-      ["Name", "WhatsApp", "Telegram username", "Telegram ID", "Email", "Source"],
-      ...shown.map((c) => [c.name, c.whatsapp, c.username, c.tgId, c.email, c.sources.join(" / ")]),
+    // each tab downloads only its own columns
+    const columns: [string, (c: Contact) => string, string[]][] = [
+      ["Name", (c) => c.name, ["all", "whatsapp", "telegram"]],
+      ["WhatsApp", (c) => c.whatsapp, ["all", "whatsapp"]],
+      ["Telegram username", (c) => c.username, ["all", "telegram"]],
+      ["Telegram ID", (c) => c.tgId, ["all", "telegram"]],
+      ["Email", (c) => c.email, ["all"]],
+      ["Source", (c) => c.sources.join(" / "), ["all", "whatsapp", "telegram"]],
     ];
+    const used = columns.filter(([, , tabs]) => tabs.includes(filter));
+    const rows = [used.map(([title]) => title), ...shown.map((c) => used.map(([, value]) => value(c)))];
     const blob = new Blob(["\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `contacts-${filter}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `contacts-${filter}-${source.toLowerCase().replace(/ /g, "-")}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -77,7 +92,10 @@ export default function ContactsList() {
 
   const copy = () => {
     const values = shown
-      .map((c) => (filter === "telegram" ? c.username && "@" + c.username : c.whatsapp || (c.username && "@" + c.username)))
+      .map((c) => {
+        const telegram = c.username ? "@" + c.username : c.tgId;
+        return filter === "telegram" ? telegram : filter === "whatsapp" ? c.whatsapp : c.whatsapp || telegram;
+      })
       .filter(Boolean);
     navigator.clipboard.writeText(values.join("\n")).then(
       () => toast.success(`${values.length} copied`),
@@ -91,6 +109,13 @@ export default function ContactsList() {
         {(["all", "whatsapp", "telegram"] as const).map((f) => (
           <Button key={f} size="sm" variant={filter === f ? "default" : "ghost"} className="capitalize" onClick={() => setFilter(f)}>
             {f === "whatsapp" ? "WhatsApp" : f}
+          </Button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {SOURCES.map((s) => (
+          <Button key={s} size="sm" variant={source === s ? "default" : "outline"} className="rounded-full" onClick={() => setSource(s)}>
+            {s} ({count(s)})
           </Button>
         ))}
       </div>
@@ -109,9 +134,9 @@ export default function ContactsList() {
       {shown.slice(0, 300).map((c, i) => (
         <div key={i} className="rounded-xl border bg-card p-3 text-sm">
           <p className="font-semibold">{c.name || c.username || c.whatsapp || c.tgId}</p>
-          {c.whatsapp && <a className="block py-1 text-emerald-700 underline" href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp: {c.whatsapp}</a>}
-          {c.username && <a className="block py-1 text-sky-700 underline" href={`https://t.me/${c.username}`} target="_blank" rel="noopener noreferrer">Telegram: @{c.username}</a>}
-          {!c.username && c.tgId && <p className="text-xs text-muted-foreground">Telegram ID: {c.tgId}</p>}
+          {filter !== "telegram" && c.whatsapp && <a className="block py-1 text-emerald-700 underline" href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp: {c.whatsapp}</a>}
+          {filter !== "whatsapp" && c.username && <a className="block py-1 text-sky-700 underline" href={`https://t.me/${c.username}`} target="_blank" rel="noopener noreferrer">Telegram: @{c.username}</a>}
+          {filter !== "whatsapp" && !c.username && c.tgId && <p className="text-xs text-muted-foreground">Telegram ID: {c.tgId}</p>}
           <p className="text-xs text-muted-foreground">{c.sources.join(" · ")}</p>
         </div>
       ))}
